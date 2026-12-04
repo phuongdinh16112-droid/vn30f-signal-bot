@@ -1,5 +1,5 @@
 # PLAN v4 + ý 9 (04/12/2026) – Bot báo tín hiệu VN30F1M: Gap 09:00, ORB 09:30, 11:00, 13:00 (nửa rủi ro), phá biên sáng (chiều), 13:30, 14:00 (nửa rủi ro); tối đa 6 HĐ/lệnh, SL ≤15 điểm, không swing, khống chế lỗ ngày 3,8%, kill switch −15%. Báo qua ntfy, không đặt lệnh.
-# Tự chạy thứ 2–6: phiên sáng 08:45–11:35, phiên chiều 12:50–14:52 (giờ VN).
+# Tự chạy thứ 2–6: phiên sáng tới 11:35, phiên chiều tới 14:52 (giờ VN); khởi động sớm vì GitHub hay trễ.
 # Khi vừa lưu file này, bot gửi 1 tin thử về điện thoại.
 name: VN30F bot
 
@@ -7,10 +7,13 @@ on:
   push:
     paths: ['.github/workflows/bot.yml']
   schedule:
-    - cron: '45 1 * * 1-5'   # 08:45 phiên sáng
-    - cron: '15 2 * * 1-5'   # 09:15 dự phòng
-    - cron: '50 5 * * 1-5'   # 12:50 phiên chiều
-    - cron: '10 6 * * 1-5'   # 13:10 dự phòng
+    # GitHub hay khởi động trễ tới ~1 giờ, nên gọi sớm và nhiều lần; bot tự chờ tới giờ phiên.
+    - cron: '10 0 * * 1-5'   # 07:10 phiên sáng
+    - cron: '40 0 * * 1-5'   # 07:40 dự phòng
+    - cron: '10 1 * * 1-5'   # 08:10 dự phòng
+    - cron: '35 4 * * 1-5'   # 11:35 phiên chiều
+    - cron: '0 5 * * 1-5'    # 12:00 dự phòng
+    - cron: '25 5 * * 1-5'   # 12:25 dự phòng
   workflow_dispatch:
     inputs:
       mode:
@@ -29,7 +32,7 @@ permissions:
 jobs:
   bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 330
     env:
       NTFY_TOPIC: ${{ secrets.NTFY_TOPIC || 'vn30f-bg4ibn4alegkzv' }}
       TZ: Asia/Ho_Chi_Minh
@@ -234,7 +237,7 @@ jobs:
         working-directory: bot
         run: |
           H=$(date +%H%M)
-          if [ "$H" -lt 1140 ]; then UNTIL=11:35; else UNTIL=14:52; fi
+          if [ "$H" -lt 1130 ]; then UNTIL=11:35; else UNTIL=14:52; fi
           echo "Chạy tới $UNTIL"
           node bot.js --until $UNTIL
       - name: Lưu trạng thái bot
