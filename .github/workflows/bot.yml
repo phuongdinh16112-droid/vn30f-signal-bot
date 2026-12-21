@@ -1,8 +1,8 @@
 # BẢN G + TỰ DOANH (chốt 05/12/2026, rà soát và sửa lỗi dữ liệu 07/12/2026 – bản R7 (09/12): báo 'bot bắt đầu theo dõi' + lệnh đang giữ mỗi lần chạy, kiểm dữ liệu giá đủ từ 09:00 rồi mới kiểm SL/tín hiệu, neo lệnh theo giờ vào – lệnh/SL/khung giờ giữ nguyên như R6) – Bot báo tín hiệu VN30F1M: Gap 09:00, ORB 09:30, 11:00, 13:00 (nửa rủi ro), phá biên sáng (chiều), 13:30, 14:00 (nửa rủi ro); bỏ lệnh khi basis bất lợi quá 2 điểm;
 #   lệnh ngược VWAP chỉ số VN30 hoặc ngược S&P 500 đêm qua (>0,5%, chỉ Gap/ORB/11:00): nửa rủi ro; F1 chạy trước F2 >0,5 điểm cùng chiều: ×1,33; tự doanh CTCK phiên trước mua/bán ròng F1 cùng chiều (ngưỡng trượt 60 phiên): ×1,33;
-#   lãi ≥1R: dời SL về −0,5R và nhồi thêm 50% (SL phần nhồi = giá vào gốc). Tối đa 6 HĐ/lệnh, SL ≤15 điểm, không swing, khống chế lỗ ngày 3,8%, kill switch −15%. Báo qua ntfy, không đặt lệnh.
+#   lãi ≥1R: dời SL về −0,5R và nhồi (SL phần nhồi = giá vào gốc) – mức hiện hành xem dòng 22/12 bên dưới; SL ≤15 điểm, không swing, khống chế lỗ ngày 3,8%, kill switch −15%. Báo qua ntfy, không đặt lệnh.
 # Tự chạy thứ 2–6: phiên sáng tới 11:35, phiên chiều tới 15:25 (giờ VN); khởi động sớm vì GitHub hay trễ.
-# 22/12/2026: chạy cùng quỹ với bot basis – vốn 500 triệu, rủi ro 0,25%/lệnh (1/6 mức cũ), tính lại vốn từ 22/12/2026.
+# 22/12/2026: bot DUY NHẤT của quỹ (bot basis đã xóa 21/12) – vốn 500 triệu, tính lại vốn từ 22/12/2026.
 # 22/12/2026: tạm nghỉ khung đột phá O, B, Q khi thị trường đi ngang + biến động mạnh (regimeOff).
 # 22/12/2026: bot chính của quỹ – rủi ro 0,4%/lệnh, tối đa 5 HĐ/lệnh (lãi ≥1R nhồi gấp đôi, tổng tối đa 8), thêm khung 10:00, chỉ đánh nửa khi sụt từ 6%.
 # Khi vừa lưu file này, bot gửi 1 tin thử về điện thoại.
