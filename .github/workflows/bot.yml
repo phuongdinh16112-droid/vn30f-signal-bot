@@ -516,6 +516,26 @@ jobs:
         with:
           path: bot/state.json
           key: state-${{ github.run_id }}
+      - name: Ghi sổ quỹ (1 dòng mỗi phiên, sau khi bot tổng kết ngày)
+        if: always() && hashFiles('bot/state.json') != '' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'run'))
+        run: |
+          cat > /tmp/so-quy.js <<'JS'
+          const fs = require('fs'), st = JSON.parse(fs.readFileSync('bot/state.json', 'utf8')), D = st.day;
+          if (!D || !D.done) { console.log('Chưa tổng kết ngày, không ghi sổ.'); process.exit(0); }
+          const f = 'so-quy.csv';
+          if (!fs.existsSync(f)) fs.writeFileSync(f, 'ngay,so_lenh,lai_lo_bot_trieu,von_theo_bot_trieu,cach_dinh_pct,chi_tiet,thuc_te_trieu,ghi_chu\n');
+          if (fs.readFileSync(f, 'utf8').split('\n').some(l => l.startsWith(D.date + ','))) { console.log('Sổ đã có ngày ' + D.date); process.exit(0); }
+          const pos = D.pos || [], day = pos.reduce((s, p) => s + (p.pnl || 0), 0);
+          const det = pos.map(p => `${p.hm || ''} ${p.k} ${p.side > 0 ? 'MUA' : 'BAN'} ${p.q}${p.add ? '+' + p.add.q : ''} ${((p.pnl || 0) / 1e6).toFixed(1)}tr`).join(' | ');
+          const row = [D.date, pos.length, (day / 1e6).toFixed(2), (st.eq / 1e6).toFixed(1), ((st.eq / st.peak - 1) * 100).toFixed(2), '"' + det + '"', '', ''].join(',');
+          fs.appendFileSync(f, row + '\n'); console.log('Đã ghi sổ: ' + row);
+          JS
+          node /tmp/so-quy.js
+          git add so-quy.csv 2>/dev/null || exit 0
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "vn30f-bot"; git config user.email "actions@users.noreply.github.com"
+          git commit -m "Sổ quỹ bot cũ: $(date +%d/%m/%Y)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 10; done; exit 1
       - name: Giữ lịch chạy không bị GitHub tắt (mỗi tháng 1 lần)
         if: github.event_name == 'schedule' && always()
         run: |
